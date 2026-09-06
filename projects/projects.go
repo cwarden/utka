@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"strings"
 
 	"github.com/octoberswimmer/utka/client"
 )
@@ -40,6 +41,33 @@ type Project struct {
 	ProjectBrief  *Brief     `json:"project_brief,omitempty"`
 	Team          *Team      `json:"team,omitempty"`
 	Workspace     *Workspace `json:"workspace,omitempty"`
+
+	CustomFieldSettings []CustomFieldSetting `json:"custom_field_settings,omitempty"`
+}
+
+type CustomFieldSetting struct {
+	GID          string       `json:"gid"`
+	ResourceType string       `json:"resource_type"`
+	IsImportant  bool         `json:"is_important"`
+	CustomField  *CustomField `json:"custom_field,omitempty"`
+}
+
+type CustomField struct {
+	GID             string       `json:"gid"`
+	ResourceType    string       `json:"resource_type"`
+	Name            string       `json:"name,omitempty"`
+	Description     string       `json:"description,omitempty"`
+	ResourceSubtype string       `json:"resource_subtype,omitempty"`
+	Type            string       `json:"type,omitempty"`
+	EnumOptions     []EnumOption `json:"enum_options,omitempty"`
+}
+
+type EnumOption struct {
+	GID          string `json:"gid"`
+	ResourceType string `json:"resource_type"`
+	Name         string `json:"name,omitempty"`
+	Enabled      bool   `json:"enabled"`
+	Color        string `json:"color,omitempty"`
 }
 
 type Status struct {
@@ -164,7 +192,21 @@ func (pm *ProjectManager) ListByTeam(teamGID string, archived bool, limit int) (
 func (pm *ProjectManager) Get(projectGID string) (*Project, error) {
 	endpoint := fmt.Sprintf("/projects/%s", projectGID)
 	params := url.Values{}
-	params.Add("opt_fields", "name,archived,created_at,modified_at,due_date,start_on,notes,html_notes,public,color,owner.name,current_status,team.name,workspace.name,followers.name,members.name,permalink_url,default_view,icon")
+	params.Add("opt_fields", strings.Join([]string{
+		"name,archived,created_at,modified_at,due_date,start_on,notes,html_notes,public,color",
+		"owner.name,current_status,team.name,workspace.name,followers.name,members.name",
+		"permalink_url,default_view,icon",
+		"custom_field_settings.is_important",
+		"custom_field_settings.custom_field.gid",
+		"custom_field_settings.custom_field.name",
+		"custom_field_settings.custom_field.description",
+		"custom_field_settings.custom_field.type",
+		"custom_field_settings.custom_field.resource_subtype",
+		"custom_field_settings.custom_field.enum_options.gid",
+		"custom_field_settings.custom_field.enum_options.name",
+		"custom_field_settings.custom_field.enum_options.enabled",
+		"custom_field_settings.custom_field.enum_options.color",
+	}, ","))
 
 	respBody, err := pm.client.Get(endpoint, params)
 	if err != nil {

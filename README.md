@@ -92,7 +92,51 @@ utka project list --workspace <workspace_gid> --json
 
 # Get detailed information about a specific project
 utka project get --gid <project_gid>
+
+# Output the project as JSON
+utka project get --gid <project_gid> --json
 ```
+
+`project get` prints formatted details, including every custom field configured
+on the project with its GID and, for enum and multi-enum fields, the GID of each
+option:
+
+```
+Example Project
+================================================================================
+GID:          1200000000000001
+URL:          https://app.asana.com/1/1100000000000001/project/1200000000000001
+Owner:        Alice Example (GID: 1300000000000001)
+Team:         Example Team (GID: 1400000000000001)
+Workspace:    example.com (GID: 1100000000000001)
+Created:      2025-07-14 12:22:06 CDT
+Modified:     2026-08-28 16:12:45 CDT
+Color:        red
+Default View: list
+Public:       true
+
+Members:
+  - Alice Example (GID: 1300000000000001)
+  - Bob Example (GID: 1300000000000002)
+
+Custom Fields (2):
+  - Account Lead (text) *
+      GID: 1500000000000001
+      Person responsible for the account.
+  - Status (enum) *
+      GID: 1500000000000002
+      Stage of the implementation.
+      Options:
+        - Ticket Created (GID: 1600000000000001)
+        - In Progress (GID: 1600000000000002)
+        - Complete (GID: 1600000000000003)
+
+  * shown in the project's task list
+```
+
+Field and option GIDs are what integrations write to, so this is the quickest way
+to check what a project actually accepts. A project with no custom fields of its
+own omits the section entirely.
 
 ### Task Commands
 
